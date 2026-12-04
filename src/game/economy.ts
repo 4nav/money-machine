@@ -1,0 +1,47 @@
+import { BUILDINGS, BUILDING_IDS, CLICK_VALUE, COST_GROWTH } from "./constants";
+import { priceLevel, stepInflation } from "./inflation";
+import type { BuildingId, GameState } from "./types";
+
+export function buildingCost(state: GameState, id: BuildingId): number {
+  return (
+    BUILDINGS[id].baseCost *
+    COST_GROWTH ** state.buildings[id] *
+    priceLevel(state.inflation)
+  );
+}
+
+export function productionRate(state: GameState): number {
+  return BUILDING_IDS.reduce(
+    (sum, id) => sum + state.buildings[id] * BUILDINGS[id].baseProduction,
+    0,
+  );
+}
+
+export function applyPrinted(
+  state: GameState,
+  printed: number,
+  dt: number,
+): GameState {
+  if (printed <= 0 && dt <= 0) return state;
+  const moneySupply = state.moneySupply + printed;
+  return {
+    ...state,
+    cash: state.cash + printed,
+    moneySupply,
+    inflation: stepInflation(state.inflation, printed, moneySupply, dt),
+  };
+}
+
+export function print(state: GameState): GameState {
+  return applyPrinted(state, CLICK_VALUE, 0);
+}
+
+export function buy(state: GameState, id: BuildingId): GameState {
+  const cost = buildingCost(state, id);
+  if (state.cash < cost) return state;
+  return {
+    ...state,
+    cash: state.cash - cost,
+    buildings: { ...state.buildings, [id]: state.buildings[id] + 1 },
+  };
+}

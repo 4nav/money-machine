@@ -1,0 +1,60 @@
+import type { BuildingId, GameState } from "./types";
+
+export const SAVE_VERSION = 1;
+
+export const BUILDINGS: Record<
+  BuildingId,
+  { name: string; baseCost: number; baseProduction: number }
+> = {
+  handPress: { name: "Hand Press", baseCost: 50, baseProduction: 1 },
+  industrialPrinter: {
+    name: "Industrial Printer",
+    baseCost: 400,
+    baseProduction: 8,
+  },
+  printFactory: { name: "Print Factory", baseCost: 2_500, baseProduction: 50 },
+  commercialBank: {
+    name: "Commercial Bank",
+    baseCost: 15_000,
+    baseProduction: 250,
+  },
+  centralBank: {
+    name: "Central Bank",
+    baseCost: 100_000,
+    baseProduction: 1_000,
+  },
+};
+
+export const BUILDING_IDS = Object.keys(BUILDINGS) as BuildingId[];
+
+export const COST_GROWTH = 1.15;
+export const CLICK_VALUE = 1;
+
+export const INFLATION_K = 5.0;
+export const INFLATION_DECAY = 0.01;
+export const INFLATION_M0 = 100_000;
+
+export const OFFLINE_CAP_MS = 30 * 60 * 1000;
+export const OFFLINE_STEP_MS = 10_000;
+
+export function createInitialState(now: number): GameState {
+  return {
+    version: SAVE_VERSION,
+    cash: 0,
+    moneySupply: 0,
+    inflation: 0,
+    buildings: {
+      handPress: 0,
+      industrialPrinter: 0,
+      printFactory: 0,
+      commercialBank: 0,
+      centralBank: 0,
+    },
+    upgrades: [],
+    unlocked: [],
+    effects: [],
+    cooldowns: {},
+    eventLog: [],
+    lastTick: now,
+  };
+}
