@@ -1,16 +1,53 @@
+:root {
+  --bg: #000;
+  --panel: #0b0b0b;
+  --strip: #1c1c1c;
+  --line: #333;
+  --line-soft: #1f1f1f;
+  --amber: #ff9f1c;
+  --amber-dim: #a8680f;
+  --text: #e8e8e8;
+  --dim: #8a8a8a;
+  --up: #2bd46a;
+  --down: #ff4d3d;
+  --warn: #ffc233;
+  --mono:
+    "IBM Plex Mono", "SF Mono", Consolas, Menlo, "Liberation Mono", monospace;
+}
+
 * {
   box-sizing: border-box;
+}
+
+html {
+  color-scheme: dark;
 }
 
 body {
   margin: 0;
   min-width: 320px;
-  min-height: 100vh;
-  background: #080d09;
-  color: #b5d9b6;
-  font-family: "Courier New", monospace;
+  background: var(--bg);
+  color: var(--text);
+  font: 13px/1.35 var(--mono);
+  font-variant-numeric: tabular-nums;
 }
 
 button {
   font: inherit;
+  border-radius: 0;
+}
+
+::selection {
+  background: var(--amber);
+  color: #000;
+}
+
+:focus-visible {
+  outline: 1px solid var(--amber);
+  color: #000;
+}
+
+:focus-visible {
+  outline: 1px solid var(--amber);
+  outline-offset: 1px;
 }

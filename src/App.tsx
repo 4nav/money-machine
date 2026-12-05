@@ -1,119 +1,181 @@
 import "./App.css";
 import { BUILDINGS, BUILDING_IDS } from "./game/constants";
-import { buildingCost, productionRate } from "./game/economy";
-import { purchasingPower } from "./game/inflation";
+import { buildingCost, productionRate, clickValue } from "./game/economy";
+import { priceLevel, purchasingPower, realValue } from "./game/inflation";
 import { useGame } from "./hooks/useGame";
-import type { BuildingId } from "./game/types";
+import { useSeries } from "./hooks/useSeries";
+import {
+  formatCompact,
+  formatIndex,
+  formatMoney,
+  formatPercent,
+  formatDuration,
+} from "./format";
+import { Sparkline } from "./components/sparkline";
 
-function formatNumber(value: number): string {
-  return new Intl.NumberFormat("en-US", {
-    notation: "compact",
-    maximumFractionDigits: 2,
-  }).format(value);
+const CRISIS_LEVEL = 3;
+
+type Trend = "up" | "down" | "flat";
+const TREND_GLYPH: Record<Trend, string> = { up: "▲", down: "▼", flat: "■" };
+
+function whatTrend(series: number[]): Trend {
+  const n = series.length;
+  const last = series[n - 1];
+  const ref = series[Math.max(0, n - 4)];
+
+  if (last - ref > 1e-4) return "up";
+  if (ref - last > 1e-4) return "down";
+  return "flat";
 }
 
-function formatMoney(value: number): string {
-  return `${formatNumber(value)}`;
+function Row(props: {
+  label: string;
+  value: string;
+  tone?: "up" | "down" | "warn" | "dim";
+}) {
+  return (
+    <tr>
+      <th scope="row">{props.label}</th>
+      <td className={props.tone}>{props.value}</td>
+    </tr>
+  );
 }
 
 export default function App() {
   const { state, printMoney, buyBuilding } = useGame();
 
-  const prod = productionRate(state);
+  const income = productionRate(state);
+  const level = priceLevel(state.inflation);
+  const power = purchasingPower(state.inflation);
+  const real = realValue(state.cash, state.inflation);
 
-  function renderBuilding(id: BuildingId) {
-    const building = BUILDINGS[id];
-    const owned = state.buildings[id];
-    const cost = buildingCost(state, id);
-    const affordable = state.cash >= cost;
+  const levelSeries = useSeries(level);
+  const trend = whatTrend(levelSeries);
+  const crisis = level >= CRISIS_LEVEL;
+  const units = BUILDING_IDS.reduce((n, id) => n + state.buildings[id], 0);
+  const clock = new Date(state.lastTick).toLocaleTimeString("en-GB");
 
-    return (
-      <div className="building" key={id}>
-        <div className="building-info">
-          <div className="building-name">{building.name}</div>
-          <div className="building-details">
-            OWNED: {owned}· +{building.baseProduction}/SEC
-          </div>
-          <div className="building-cost">COST: {formatMoney(cost)}</div>
-        </div>
-
-        <button
-          className="buy-button"
-          disabled={!affordable}
-          onClick={() => buyBuilding(id)}
-        >
-          BUY
-        </button>
-      </div>
-    );
-  }
+  const powerTone = power < 0.25 ? "down" : power < 0.5 ? "warn" : undefined;
+  const trendTone = trend === "up" ? "down" : trend === "down" ? "up" : "dim";
 
   return (
-    <main className="terminal">
-      <header className="topbar">
-        <div className="brand">MINT.EXE</div>
-        <span className="status-dot"></span>
-        SYSTEM ONLINE
+    <div className="term">
+      <header className="bar">
+        <span className="bar-name">MINT.EXE</span>
+        <span className="bar-fill" />
+        <span className={crisis ? "badge crisis" : "badge"}>
+          {crisis ? "CRISIS" : "ONLINE"}
+        </span>
+        <span className="bar-clock">{clock}</span>
       </header>
 
-      <section className="dashboard">
-        <div className="section-label">NATIONAL TREASURY</div>
-        <div className="cash-display"> {formatMoney(state.cash)}</div>
-        <div className="production-display">+{formatNumber(prod)}</div>
-      </section>
-
-      <section className="stats-grid">
-        <div className="stat">
-          <div className="stat-label"> MONEY SUPPLY </div>
-          <div className="stat-value">{formatMoney(state.moneySupply)}</div>
-        </div>
-
-        <div className="stat">
-          <div className="stat-label"> INFLATION</div>
-          <div className="stat-value-warning">
-            {(state.inflation * 100).toFixed(2)}%
+      <div className="grid">
+        <section className="panel monitor">
+          <h2>ECONOMY</h2>
+          <div className="headline">
+            <div className="headline-label">CASH</div>
+            <div className="headline-value">{formatMoney(state.cash)}</div>
+            <div
+              className={income > 0 ? "headline-sub up" : "headline-sub dim"}
+            >
+              +{formatMoney(income)}/s
+            </div>
           </div>
-        </div>
+          <table className="kv">
+            <tbody>
+              <Row
+                label="Money supply"
+                value={formatMoney(state.moneySupply)}
+              />
+              <Row label="Price level" value={formatIndex(level)} />
+              <Row
+                label="Purchasing power"
+                value={formatPercent(power)}
+                tone={powerTone}
+              />
+              <Row label="Real wealth" value={formatMoney(real)} />
+              <Row
+                label="Inflation trend"
+                value={TREND_GLYPH[trend]}
+                tone={trendTone}
+              />
+            </tbody>
+          </table>
+        </section>
 
-        <div className="stat">
-          <div className="stat-label">PURCHASING POWER</div>
-          <div className="stat-value">
-            {purchasingPower(state.inflation * 100).toFixed(2)}%
+        <section className="panel chart">
+          <h2>
+            PRICE LEVEL <small>2 MIN</small>
+          </h2>
+          <Sparkline data={levelSeries} />
+          <div className="chart-axis">
+            <span>{formatIndex(Math.min(...levelSeries))} LO</span>
+            <span>{formatIndex(Math.max(...levelSeries))} HI</span>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section className="printer-panel">
-        <div className="section-label">MANUAL MONEY PRODUCTION</div>
+        <section className="panel press">
+          <h2>PRESS</h2>
+          <button className="print" onClick={printMoney}>
+            <span>PRINT MONEY</span>
+            <span>+{formatMoney(clickValue(state))}</span>
+          </button>
+        </section>
 
-        <button className="print-button" onClick={printMoney}>
-          <span className="print-symbol">+</span>
-          PRINT MONEY
-          <span className="print-value">+$1</span>
-        </button>
-
-        <div className="printer-hint">
-          Every printed unit increases the money supply.
-        </div>
-      </section>
-
-      <section className="buildings-panel">
-        <div className="panel-heading">
-          <div className="section-label">PRODUCTION INFRASTRUCTURE</div>
-
-          <div className="panel-count">
-            {BUILDING_IDS.reduce((sum, id) => sum + state.buildings[id], 0)}{" "}
-            UNITS
+        <section>
+          <h2>
+            INFRASTRUCTURE{" "}
+            <small>
+              {units} {units === 1 ? "UNIT" : "UNITS"}
+            </small>
+          </h2>
+          <div className="scroll">
+            <table className="grid-table">
+              <thead>
+                <tr>
+                  <th>Asset</th>
+                  <th className="num">Own</th>
+                  <th className="num">Out/s</th>
+                  <th className="num">Cost</th>
+                  <th className="num pay">Payback</th>
+                  <th />
+                </tr>
+              </thead>
+              <tbody>
+                {BUILDING_IDS.map((id) => {
+                  const b = BUILDINGS[id];
+                  const cost = buildingCost(state, id);
+                  const can = state.cash >= cost;
+                  return (
+                    <tr key={id} className={can ? "can" : undefined}>
+                      <td>{b.name}</td>
+                      <td className="num">{state.buildings[id]}</td>
+                      <td className="num">
+                        {b.baseProduction.toLocaleString("en-US")}
+                      </td>
+                      <td className="num">{formatMoney(cost)}</td>
+                      <td className="num pay">
+                        {formatDuration(cost / b.baseProduction)}
+                      </td>
+                      <td className="act">
+                        <button disabled={!can} onClick={() => buyBuilding(id)}>
+                          BUY
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
-        </div>
+        </section>
+      </div>
 
-        <div className="building-list">{BUILDING_IDS.map(renderBuilding)}</div>
-      </section>
-
-      <footer className="footer">
-        MINT.EXE
-        <span>ALL SYSTEMS NOMINAL</span>
+      <footer>
+        <span>LOCAL SAVE</span>
+        <span className="bar-fill" />
+        <span>{formatCompact(state.moneySupply)}</span>
       </footer>
-    </main>
+    </div>
   );
 }

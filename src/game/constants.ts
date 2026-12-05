@@ -28,7 +28,8 @@ export const BUILDINGS: Record<
 export const BUILDING_IDS = Object.keys(BUILDINGS) as BuildingId[];
 
 export const COST_GROWTH = 1.15;
-export const CLICK_VALUE = 1;
+export const CLICK_BASE = 1;
+export const CLICK_INCOME_SHARE = 0.05;
 
 export const INFLATION_K = 5.0;
 export const INFLATION_DECAY = 0.01;

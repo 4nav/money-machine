@@ -1,4 +1,10 @@
-import { BUILDINGS, BUILDING_IDS, CLICK_VALUE, COST_GROWTH } from "./constants";
+import {
+  BUILDINGS,
+  BUILDING_IDS,
+  CLICK_BASE,
+  CLICK_INCOME_SHARE,
+  COST_GROWTH,
+} from "./constants";
 import { priceLevel, stepInflation } from "./inflation";
 import type { BuildingId, GameState } from "./types";
 
@@ -32,8 +38,12 @@ export function applyPrinted(
   };
 }
 
+export function clickValue(state: GameState): number {
+  return CLICK_BASE + productionRate(state) * CLICK_INCOME_SHARE;
+}
+
 export function print(state: GameState): GameState {
-  return applyPrinted(state, CLICK_VALUE, 0);
+  return applyPrinted(state, clickValue(state), 0);
 }
 
 export function buy(state: GameState, id: BuildingId): GameState {
