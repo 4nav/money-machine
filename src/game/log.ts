@@ -34,7 +34,7 @@ const MILESTONES: { at: number; text: string }[] = [
   { at: 500, text: "INDUSTRIALIZATION APPROVED" },
   { at: 5_000, text: "PRINT FACTORIES AUTHORIZED" },
   { at: 25_000, text: "COMMERCIAL BANKING LICENSE ISSUED" },
-  { at: 100_000, text: "MONETARY POLICY OFFICE OPENED" },
+  { at: 30_000, text: "MONETARY POLICY OFFICE OPENED" },
   { at: 500_000, text: "CENTRAL BANK ESTABLISHED" },
 ];
 

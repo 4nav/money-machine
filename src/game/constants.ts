@@ -9,18 +9,18 @@ export const BUILDINGS: Record<
   handPress: { name: "Hand Press", baseCost: 50, baseProduction: 1 },
   industrialPrinter: {
     name: "Industrial Printer",
-    baseCost: 400,
+    baseCost: 600,
     baseProduction: 8,
   },
-  printFactory: { name: "Print Factory", baseCost: 2_500, baseProduction: 50 },
+  printFactory: { name: "Print Factory", baseCost: 7_500, baseProduction: 50 },
   commercialBank: {
     name: "Commercial Bank",
-    baseCost: 15_000,
+    baseCost: 75_000,
     baseProduction: 250,
   },
   centralBank: {
     name: "Central Bank",
-    baseCost: 100_000,
+    baseCost: 750_000,
     baseProduction: 1_000,
   },
 };
@@ -31,8 +31,8 @@ export const COST_GROWTH = 1.15;
 export const CLICK_BASE = 1;
 export const CLICK_INCOME_SHARE = 0.05;
 
-export const INFLATION_K = 3.0;
-export const INFLATION_DECAY = 0.02;
+export const INFLATION_K = 9.0;
+export const INFLATION_DECAY = 0.01;
 export const INFLATION_M0 = 250_000;
 
 export const OFFLINE_CAP_MS = 30 * 60 * 1000;
@@ -67,12 +67,12 @@ export function createInitialState(now: number): GameState {
 }
 
 export const POLICY_UNLOCK_SUPPLY = 30_000;
-export const RATE_HIKE_COST_SECONDS = 60;
+export const RATE_HIKE_COST_SECONDS = 15;
 export const RATE_HIKE_DURATION_MS = 60_000;
 export const RATE_HIKE_INFLATION_MULT = 0.5;
 export const RATE_HIKE_PRODUCTION_MULT = 0.9;
 
-export const STABILIZE_COST_SECONDS = 300;
+export const STABILIZE_COST_SECONDS = 90;
 export const STABILIZE_FACTOR = 0.7;
 export const STABILIZE_COOLDOWN_MS = 120_000;
 
