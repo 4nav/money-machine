@@ -8,8 +8,7 @@ export function stepInflation(
   mult = 1,
 ): number {
   const g = printed / Math.max(supply, INFLATION_M0);
-  const dInflation =
-    (INFLATION_K * g - INFLATION_DECAY * inflation * dt) * mult;
+  const dInflation = INFLATION_K * g * mult - INFLATION_DECAY * inflation * dt;
   return Math.max(0, inflation + dInflation);
 }
 

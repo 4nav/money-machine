@@ -30,3 +30,5 @@ export interface GameState {
   eventLog: LogEntry[];
   lastTick: number;
 }
+
+export type PolicyId = "rateHike" | "stabilization";

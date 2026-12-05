@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { createInitialState } from "../game/constants";
 import { buy, print } from "../game/economy";
 import { catchUp, tick } from "../game/tick";
-import type { BuildingId, GameState } from "../game/types";
+import type { BuildingId, GameState, PolicyId } from "../game/types";
+import { enactPolicy } from "../game/policies";
 
 const SAVE_KEY = "10-bands-save";
 
@@ -55,9 +56,13 @@ export function useGame() {
     setState((current) => buy(current, id));
   }, []);
 
+  const runPolicy = useCallback((id: PolicyId) => {
+    setState((current) => enactPolicy(current, id, Date.now()));
+  }, []);
   return {
     state,
     printMoney,
     buyBuilding,
+    runPolicy,
   };
 }

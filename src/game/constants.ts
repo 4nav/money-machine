@@ -65,3 +65,13 @@ export function createInitialState(now: number): GameState {
     lastTick: now,
   };
 }
+
+export const POLICY_UNLOCK_SUPPLY = 30_000;
+export const RATE_HIKE_COST_SECONDS = 60;
+export const RATE_HIKE_DURATION_MS = 60_000;
+export const RATE_HIKE_INFLATION_MULT = 0.5;
+export const RATE_HIKE_PRODUCTION_MULT = 0.9;
+
+export const STABILIZE_COST_SECONDS = 300;
+export const STABILIZE_FACTOR = 0.7;
+export const STABILIZE_COOLDOWN_MS = 120_000;

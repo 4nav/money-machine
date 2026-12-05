@@ -1,5 +1,9 @@
 import "./App.css";
-import { BUILDINGS, BUILDING_IDS } from "./game/constants";
+import {
+  BUILDINGS,
+  BUILDING_IDS,
+  POLICY_UNLOCK_SUPPLY,
+} from "./game/constants";
 import { buildingCost, productionRate, clickValue } from "./game/economy";
 import { priceLevel, purchasingPower, realValue } from "./game/inflation";
 import { useGame } from "./hooks/useGame";
@@ -12,6 +16,13 @@ import {
 } from "./format";
 import { Sparkline } from "./components/sparkline";
 import { Bulletin } from "./components/Bulletin";
+import {
+  POLICIES,
+  canEnact,
+  policiesOpen,
+  policyCost,
+  policyWait,
+} from "./game/policies";
 
 const CRISIS_LEVEL = 3;
 
@@ -42,7 +53,7 @@ function Row(props: {
 }
 
 export default function App() {
-  const { state, printMoney, buyBuilding } = useGame();
+  const { state, printMoney, buyBuilding, runPolicy } = useGame();
 
   const income = productionRate(state);
   const level = priceLevel(state.inflation);
@@ -120,6 +131,41 @@ export default function App() {
             <span>PRINT MONEY</span>
             <span>+{formatMoney(clickValue(state))}</span>
           </button>
+        </section>
+
+        <section className="panel policy">
+          <h2>
+            MONETARY POLICY{" "}
+            <small>
+              {policiesOpen(state)
+                ? "OPEN"
+                : `OPENS AT ${formatMoney(POLICY_UNLOCK_SUPPLY)} ISSUED`}
+            </small>
+          </h2>
+          <table className="grid-table">
+            <tbody>
+              {POLICIES.map((p) => {
+                const wait = policyWait(state, p.id, state.lastTick);
+                const ok = canEnact(state, p.id, state.lastTick);
+                return (
+                  <tr key={p.id} className={ok ? "can" : undefined}>
+                    <td>
+                      {p.name}
+                      <div className="sub">{p.effect}</div>
+                    </td>
+                    <td className="num">
+                      {formatMoney(policyCost(state, p.id))}
+                    </td>
+                    <td className="act">
+                      <button disabled={!ok} onClick={() => runPolicy(p.id)}>
+                        {wait > 0 ? `${Math.ceil(wait / 1000)}s` : "ENACT"}
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </section>
 
         <section className="panel infra">

@@ -8,6 +8,7 @@ import {
 import { priceLevel, stepInflation } from "./inflation";
 import type { BuildingId, GameState } from "./types";
 import { BUY_LINES, addLog } from "./log";
+import { inflationMult, productionMult } from "./effects";
 
 export function buildingCost(state: GameState, id: BuildingId): number {
   return (
@@ -18,10 +19,12 @@ export function buildingCost(state: GameState, id: BuildingId): number {
 }
 
 export function productionRate(state: GameState): number {
-  return BUILDING_IDS.reduce(
+  const base = BUILDING_IDS.reduce(
     (sum, id) => sum + state.buildings[id] * BUILDINGS[id].baseProduction,
     0,
   );
+
+  return base * productionMult(state);
 }
 
 export function applyPrinted(
@@ -35,7 +38,13 @@ export function applyPrinted(
     ...state,
     cash: state.cash + printed,
     moneySupply,
-    inflation: stepInflation(state.inflation, printed, moneySupply, dt),
+    inflation: stepInflation(
+      state.inflation,
+      printed,
+      moneySupply,
+      dt,
+      inflationMult(state),
+    ),
   };
 }
 

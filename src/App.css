@@ -60,10 +60,8 @@
   flex: 1;
   display: grid;
   gap: 6px;
-  grid-template-columns: 320px 1fr;
-  grid-template-areas:
-    "monitor chart" "monitor press" "infra   infra"
-    "bulletin bulletin";
+  grid-template-columns: 320px 1fr 1fr;
+  grid-template-areas: "monitor chart chart" "monitor press policy" "infra infra infra" "bulletin bulletin bulletin";
   grid-template-rows: auto auto auto minmax(160px, 1fr);
 }
 
@@ -82,6 +80,10 @@
 
 .bulletin-panel {
   grid-area: bulletin;
+}
+
+.policy {
+  grid-area: policy;
 }
 
 .panel {
@@ -289,6 +291,13 @@
   cursor: not-allowed;
 }
 
+.sub {
+  margin-top: 2px;
+  color: var(--dim);
+  font-size: 11px;
+  white-space: normal;
+}
+
 .bulletin-panel {
   display: flex;
   flex-direction: column;
@@ -339,6 +348,7 @@
     grid-template-columns: 1fr;
     grid-template-areas:
       "press"
+      "policy"
       "monitor"
       "chart"
       "infra"
