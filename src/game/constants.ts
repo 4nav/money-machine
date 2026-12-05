@@ -55,7 +55,13 @@ export function createInitialState(now: number): GameState {
     unlocked: [],
     effects: [],
     cooldowns: {},
-    eventLog: [],
+    eventLog: [
+      {
+        t: now,
+        text: "MINT.EXE ONLINE. PRESSES AWAIT YOUR ORDERS",
+        level: "info",
+      },
+    ],
     lastTick: now,
   };
 }

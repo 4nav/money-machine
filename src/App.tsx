@@ -5,13 +5,13 @@ import { priceLevel, purchasingPower, realValue } from "./game/inflation";
 import { useGame } from "./hooks/useGame";
 import { useSeries } from "./hooks/useSeries";
 import {
-  formatCompact,
   formatIndex,
   formatMoney,
   formatPercent,
   formatDuration,
 } from "./format";
 import { Sparkline } from "./components/sparkline";
+import { Bulletin } from "./components/Bulletin";
 
 const CRISIS_LEVEL = 3;
 
@@ -122,7 +122,7 @@ export default function App() {
           </button>
         </section>
 
-        <section>
+        <section className="panel infra">
           <h2>
             INFRASTRUCTURE{" "}
             <small>
@@ -167,15 +167,18 @@ export default function App() {
                 })}
               </tbody>
             </table>
+
+            <section className="panel bulletin">
+              <h2>
+                BULLETIN <small> {state.eventLog.length} ITEMS</small>
+              </h2>
+              <div className="bulletin-body">
+                <Bulletin entries={state.eventLog} />
+              </div>
+            </section>
           </div>
         </section>
       </div>
-
-      <footer>
-        <span>LOCAL SAVE</span>
-        <span className="bar-fill" />
-        <span>{formatCompact(state.moneySupply)}</span>
-      </footer>
     </div>
   );
 }

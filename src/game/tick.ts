@@ -1,12 +1,12 @@
 import { OFFLINE_CAP_MS, OFFLINE_STEP_MS } from "./constants";
 import { applyPrinted, productionRate } from "./economy";
 import type { GameState } from "./types";
-
+import { announce } from "./log";
 export function tick(state: GameState, now: number): GameState {
   const dt = (now - state.lastTick) / 1000;
   if (dt <= 0) return state;
   const next = applyPrinted(state, productionRate(state) * dt, dt);
-  return { ...next, lastTick: now };
+  return announce({ ...next, lastTick: now }, now);
 }
 
 export function catchUp(state: GameState, now: number): GameState {

@@ -57,15 +57,14 @@
 }
 
 .grid {
+  flex: 1;
   display: grid;
   gap: 6px;
   grid-template-columns: 320px 1fr;
   grid-template-areas:
-    "monitor chart"
-    "monitor press"
-    "infra   infra";
-  grid-template-rows: auto auto auto;
-  align-content: start;
+    "monitor chart" "monitor press" "infra   infra"
+    "bulletin bulletin";
+  grid-template-rows: auto auto auto minmax(160px, 1fr);
 }
 
 .monitor {
@@ -79,6 +78,10 @@
 }
 .infra {
   grid-area: infra;
+}
+
+.bulletin-panel {
+  grid-area: bulletin;
 }
 
 .panel {
@@ -286,6 +289,51 @@
   cursor: not-allowed;
 }
 
+.bulletin-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.bulletin-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.bulletin {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+}
+
+.bulletin li {
+  display: flex;
+  gap: 14px;
+  padding: 4px 10px;
+  border-bottom: 1px solid var(--line-soft);
+  color: #b4b4b4;
+}
+
+.bulletin li:first-child {
+  color: var(--text);
+}
+
+.bulletin time {
+  flex: none;
+  color: var(--amber-dim);
+}
+
+.bulletin li.warning span {
+  color: var(--warn);
+}
+
+.bulletin li.crisis span {
+  color: var(--down);
+}
+
 @media (max-width: 760px) {
   .grid {
     grid-template-columns: 1fr;
@@ -293,7 +341,8 @@
       "press"
       "monitor"
       "chart"
-      "infra";
+      "infra"
+      "bulletin";
     grid-template-rows: none;
   }
 
@@ -322,5 +371,10 @@
   .act button {
     min-width: 44px;
     padding: 2px 6px;
+  }
+
+  .bulletin-body {
+    flex: none;
+    height: 220px;
   }
 }

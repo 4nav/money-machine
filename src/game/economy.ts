@@ -7,6 +7,7 @@ import {
 } from "./constants";
 import { priceLevel, stepInflation } from "./inflation";
 import type { BuildingId, GameState } from "./types";
+import { BUY_LINES, addLog } from "./log";
 
 export function buildingCost(state: GameState, id: BuildingId): number {
   return (
@@ -49,9 +50,14 @@ export function print(state: GameState): GameState {
 export function buy(state: GameState, id: BuildingId): GameState {
   const cost = buildingCost(state, id);
   if (state.cash < cost) return state;
-  return {
-    ...state,
-    cash: state.cash - cost,
-    buildings: { ...state.buildings, [id]: state.buildings[id] + 1 },
-  };
+  const owned = state.buildings[id] + 1;
+  return addLog(
+    {
+      ...state,
+      cash: state.cash - cost,
+      buildings: { ...state.buildings, [id]: owned },
+    },
+    state.lastTick,
+    BUY_LINES[id](owned),
+  );
 }
