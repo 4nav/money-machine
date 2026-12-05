@@ -167,15 +167,15 @@ export default function App() {
                 })}
               </tbody>
             </table>
+          </div>
+        </section>
 
-            <section className="panel bulletin">
-              <h2>
-                BULLETIN <small> {state.eventLog.length} ITEMS</small>
-              </h2>
-              <div className="bulletin-body">
-                <Bulletin entries={state.eventLog} />
-              </div>
-            </section>
+        <section className="panel bulletin-panel">
+          <h2>
+            BULLETIN <small>{state.eventLog.length} ITEMS</small>
+          </h2>
+          <div className="bulletin-body">
+            <Bulletin entries={state.eventLog} />
           </div>
         </section>
       </div>
