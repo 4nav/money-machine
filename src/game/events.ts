@@ -21,7 +21,7 @@ const EVENTS: EventDef[] = [
   },
 
   {
-    text: "SUPPLY SHOCK. A STICK IS STUCK SOMEWHERE. PRICES RISE",
+    text: "SUPPLY SHOCK. A SHIP IS STUCK SOMEWHERE. PRICES RISE",
     level: "warning",
     apply: (s) => ({ ...s, inflation: s.inflation + 0.15 }),
   },
