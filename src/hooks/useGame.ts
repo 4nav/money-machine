@@ -5,6 +5,7 @@ import { catchUp, tick } from "../game/tick";
 import type { BuildingId, GameState, PolicyId } from "../game/types";
 import { enactPolicy } from "../game/policies";
 import { buyUpgrade, type UpgradeId } from "../game/upgrades";
+import { rollEvent } from "../game/events";
 
 const SAVE_KEY = "10-bands-save";
 
@@ -39,7 +40,8 @@ export function useGame() {
 
   useEffect(() => {
     const interval = window.setInterval(() => {
-      setState((current) => tick(current, Date.now()));
+      const now = Date.now();
+      setState((current) => rollEvent(tick(current, now), now));
     }, 250);
 
     return () => window.clearInterval(interval);
