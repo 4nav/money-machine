@@ -2,9 +2,15 @@ import "./App.css";
 import {
   BUILDINGS,
   BUILDING_IDS,
+  BUILDING_UNLOCK_SUPPLY,
   POLICY_UNLOCK_SUPPLY,
 } from "./game/constants";
-import { buildingCost, productionRate, clickValue } from "./game/economy";
+import {
+  buildingCost,
+  productionRate,
+  clickValue,
+  buildingUnlocked,
+} from "./game/economy";
 import { priceLevel, purchasingPower, realValue } from "./game/inflation";
 import { useGame } from "./hooks/useGame";
 import { useSeries } from "./hooks/useSeries";
@@ -13,6 +19,7 @@ import {
   formatMoney,
   formatPercent,
   formatDuration,
+  formatCompact,
 } from "./format";
 import { Sparkline } from "./components/sparkline";
 import { Bulletin } from "./components/Bulletin";
@@ -23,6 +30,14 @@ import {
   policyCost,
   policyWait,
 } from "./game/policies";
+
+import {
+  UPGRADES,
+  hasUpgrade,
+  upgradeAvailable,
+  upgradeCost,
+  upgradeMult,
+} from "./game/upgrades";
 
 const CRISIS_LEVEL = 3;
 
@@ -53,7 +68,8 @@ function Row(props: {
 }
 
 export default function App() {
-  const { state, printMoney, buyBuilding, runPolicy } = useGame();
+  const { state, printMoney, buyBuilding, purchaseUpgrade, runPolicy } =
+    useGame();
 
   const income = productionRate(state);
   const level = priceLevel(state.inflation);
@@ -64,6 +80,14 @@ export default function App() {
   const trend = whatTrend(levelSeries);
   const crisis = level >= CRISIS_LEVEL;
   const units = BUILDING_IDS.reduce((n, id) => n + state.buildings[id], 0);
+  const firstLocked = BUILDING_IDS.find((id) => !!buildingUnlocked(state, id));
+  const shownBuildings = BUILDING_IDS.filter(
+    (id) => buildingUnlocked(state, id) || id === firstLocked,
+  );
+  const availableUpgrades = UPGRADES.filter((u) => upgradeAvailable(state, u));
+  const nextUpgrade = UPGRADES.find(
+    (u) => !hasUpgrade(state, u.id) && state.moneySupply < u.unlockSupply,
+  );
   const clock = new Date(state.lastTick).toLocaleTimeString("en-GB");
 
   const powerTone = power < 0.25 ? "down" : power < 0.5 ? "warn" : undefined;
@@ -188,20 +212,33 @@ export default function App() {
                 </tr>
               </thead>
               <tbody>
-                {BUILDING_IDS.map((id) => {
+                {shownBuildings.map((id) => {
                   const b = BUILDINGS[id];
+                  if (!buildingUnlocked(state, id)) {
+                    return (
+                      <tr key={id}>
+                        <td>???</td>
+                        <td colSpan={5}>
+                          OPENS AT {formatMoney(BUILDING_UNLOCK_SUPPLY[id])}{" "}
+                          ISSUED
+                        </td>
+                      </tr>
+                    );
+                  }
                   const cost = buildingCost(state, id);
                   const can = state.cash >= cost;
+                  const perUnit =
+                    b.baseProduction *
+                    upgradeMult(state, id) *
+                    upgradeMult(state, "all");
                   return (
                     <tr key={id} className={can ? "can" : undefined}>
                       <td>{b.name}</td>
                       <td className="num">{state.buildings[id]}</td>
-                      <td className="num">
-                        {b.baseProduction.toLocaleString("en-US")}
-                      </td>
+                      <td className="num">{formatCompact(perUnit)}</td>
                       <td className="num">{formatMoney(cost)}</td>
                       <td className="num pay">
-                        {formatDuration(cost / b.baseProduction)}
+                        {formatDuration(cost / perUnit)}
                       </td>
                       <td className="act">
                         <button disabled={!can} onClick={() => buyBuilding(id)}>
@@ -214,6 +251,50 @@ export default function App() {
               </tbody>
             </table>
           </div>
+        </section>
+
+        <section className="panel upgrades">
+          <h2>
+            UPGRADES{" "}
+            <small>
+              {state.upgrades.length}/{UPGRADES.length} OWNED
+            </small>
+          </h2>
+          {availableUpgrades.length > 0 ? (
+            <div className="scroll">
+              <table className="grid-table">
+                <tbody>
+                  {availableUpgrades.map((u) => {
+                    const cost = upgradeCost(state, u);
+                    const can = state.cash >= cost;
+                    return (
+                      <tr key={u.id} className={can ? "can" : undefined}>
+                        <td>
+                          {u.name}
+                          <div className="sub">{u.effect}</div>
+                        </td>
+                        <td className="num">{formatMoney(cost)}</td>
+                        <td className="act">
+                          <button
+                            disabled={!can}
+                            onClick={() => purchaseUpgrade(u.id)}
+                          >
+                            BUY
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p className="empty">
+              {nextUpgrade
+                ? `NEXT UPGRADE OPENS AT ${formatMoney(nextUpgrade.unlockSupply)} ISSUED`
+                : "ALL UPGRADES PURCHASED. THE ECONOMY HAS NO FURTHER SUGGESTIONS"}
+            </p>
+          )}
         </section>
 
         <section className="panel bulletin-panel">

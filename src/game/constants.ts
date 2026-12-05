@@ -31,9 +31,9 @@ export const COST_GROWTH = 1.15;
 export const CLICK_BASE = 1;
 export const CLICK_INCOME_SHARE = 0.05;
 
-export const INFLATION_K = 5.0;
-export const INFLATION_DECAY = 0.01;
-export const INFLATION_M0 = 100_000;
+export const INFLATION_K = 3.0;
+export const INFLATION_DECAY = 0.02;
+export const INFLATION_M0 = 250_000;
 
 export const OFFLINE_CAP_MS = 30 * 60 * 1000;
 export const OFFLINE_STEP_MS = 10_000;
@@ -75,3 +75,11 @@ export const RATE_HIKE_PRODUCTION_MULT = 0.9;
 export const STABILIZE_COST_SECONDS = 300;
 export const STABILIZE_FACTOR = 0.7;
 export const STABILIZE_COOLDOWN_MS = 120_000;
+
+export const BUILDING_UNLOCK_SUPPLY: Record<BuildingId, number> = {
+  handPress: 0,
+  industrialPrinter: 500,
+  printFactory: 5_000,
+  commercialBank: 25_000,
+  centralBank: 500_000,
+};

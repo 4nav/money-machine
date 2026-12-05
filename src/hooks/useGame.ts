@@ -4,6 +4,7 @@ import { buy, print } from "../game/economy";
 import { catchUp, tick } from "../game/tick";
 import type { BuildingId, GameState, PolicyId } from "../game/types";
 import { enactPolicy } from "../game/policies";
+import { buyUpgrade, type UpgradeId } from "../game/upgrades";
 
 const SAVE_KEY = "10-bands-save";
 
@@ -56,6 +57,10 @@ export function useGame() {
     setState((current) => buy(current, id));
   }, []);
 
+  const purchaseUpgrade = useCallback((id: UpgradeId) => {
+    setState((current) => buyUpgrade(current, id));
+  }, []);
+
   const runPolicy = useCallback((id: PolicyId) => {
     setState((current) => enactPolicy(current, id, Date.now()));
   }, []);
@@ -63,6 +68,7 @@ export function useGame() {
     state,
     printMoney,
     buyBuilding,
+    purchaseUpgrade,
     runPolicy,
   };
 }

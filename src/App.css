@@ -61,7 +61,7 @@
   display: grid;
   gap: 6px;
   grid-template-columns: 320px 1fr 1fr;
-  grid-template-areas: "monitor chart chart" "monitor press policy" "infra infra infra" "bulletin bulletin bulletin";
+  grid-template-areas: "monitor chart chart" "monitor press policy" "infra infra upgrades" "bulletin bulletin bulletin";
   grid-template-rows: auto auto auto minmax(160px, 1fr);
 }
 
@@ -76,6 +76,16 @@
 }
 .infra {
   grid-area: infra;
+}
+
+.upgrades {
+  grid-area: upgrades;
+}
+
+.upgrades .empty {
+  margin: 0;
+  padding: 10px;
+  color: var(--dim);
 }
 
 .bulletin-panel {
@@ -195,6 +205,48 @@
   fill: none;
   stroke: var(--amber);
   stroke-width: 1.5;
+}
+
+.spark-wrap {
+  position: relative;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+.spark-cursor {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--dim);
+  pointer-events: none;
+}
+
+.spark-dot {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  margin: -3px 0 0 -3px;
+  background: var(--amber);
+  pointer-events: none;
+}
+
+.spark-tip {
+  position: absolute;
+  top: 4px;
+  margin-left: 8px;
+  padding: 2px 6px;
+  background: var(--strip);
+  border: 1px solid var(--line);
+  color: var(--amber);
+  font-size: 11px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.spark-tip.left {
+  margin-left: 0;
+  transform: translateX(calc(-100% - 8px));
 }
 
 .chart-axis {
@@ -352,6 +404,7 @@
       "monitor"
       "chart"
       "infra"
+      "upgrades"
       "bulletin";
     grid-template-rows: none;
   }

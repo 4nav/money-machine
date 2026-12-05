@@ -1,6 +1,7 @@
 import {
   BUILDINGS,
   BUILDING_IDS,
+  BUILDING_UNLOCK_SUPPLY,
   CLICK_BASE,
   CLICK_INCOME_SHARE,
   COST_GROWTH,
@@ -9,6 +10,7 @@ import { priceLevel, stepInflation } from "./inflation";
 import type { BuildingId, GameState } from "./types";
 import { BUY_LINES, addLog } from "./log";
 import { inflationMult, productionMult } from "./effects";
+import { upgradeMult } from "./upgrades";
 
 export function buildingCost(state: GameState, id: BuildingId): number {
   return (
@@ -18,13 +20,20 @@ export function buildingCost(state: GameState, id: BuildingId): number {
   );
 }
 
+export const buildingUnlocked = (state: GameState, id: BuildingId) =>
+  state.moneySupply >= BUILDING_UNLOCK_SUPPLY[id];
+
 export function productionRate(state: GameState): number {
   const base = BUILDING_IDS.reduce(
-    (sum, id) => sum + state.buildings[id] * BUILDINGS[id].baseProduction,
+    (sum, id) =>
+      sum +
+      state.buildings[id] *
+        BUILDINGS[id].baseProduction *
+        upgradeMult(state, id),
     0,
   );
 
-  return base * productionMult(state);
+  return base * upgradeMult(state, "all") * productionMult(state);
 }
 
 export function applyPrinted(
@@ -49,7 +58,10 @@ export function applyPrinted(
 }
 
 export function clickValue(state: GameState): number {
-  return CLICK_BASE + productionRate(state) * CLICK_INCOME_SHARE;
+  return (
+    (CLICK_BASE + productionRate(state) * CLICK_INCOME_SHARE) *
+    upgradeMult(state, "click")
+  );
 }
 
 export function print(state: GameState): GameState {
@@ -57,6 +69,7 @@ export function print(state: GameState): GameState {
 }
 
 export function buy(state: GameState, id: BuildingId): GameState {
+  if (!buildingUnlocked(state, id)) return state;
   const cost = buildingCost(state, id);
   if (state.cash < cost) return state;
   const owned = state.buildings[id] + 1;
