@@ -24,9 +24,10 @@ export function Sparkline({ data, width = 400, height = 110 }: Props) {
   const yFrac = (i: number) =>
     (height - pad - ((i - min) / span) * (height - 2 * pad)) / height;
   const points = data
-    .map((v, i) => {
-      `${(xFrac(i) * width).toFixed(1)},${(yFrac(v) * height).toFixed(1)}`;
-    })
+    .map(
+      (v, i) =>
+        `${(xFrac(i) * width).toFixed(1)},${(yFrac(v) * height).toFixed(1)}`,
+    )
     .join(" ");
 
   const onMove = (e: PointerEvent<HTMLDivElement>) => {
