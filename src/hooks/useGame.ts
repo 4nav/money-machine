@@ -8,6 +8,7 @@ import { buyUpgrade, type UpgradeId } from "../game/upgrades";
 import { rollEvent } from "../game/events";
 import { formatMoney } from "../format";
 import { addLog } from "../game/log";
+import { redenominate } from "../game/redenominate";
 
 const SAVE_KEY = "10-bands-save";
 
@@ -30,6 +31,7 @@ function loadGame(): GameState {
     ) {
       return createInitialState(now);
     }
+    parsed.redenomBonus = parsed.redenomBonus ?? 0;
 
     parsed.buildings = {
       ...createInitialState(now).buildings,
@@ -82,6 +84,10 @@ export function useGame() {
     setState(createInitialState(Date.now()));
   }, []);
 
+  const doRedenominate = useCallback(() => {
+    setState((current) => redenominate(current, Date.now()));
+  }, []);
+
   const runPolicy = useCallback((id: PolicyId) => {
     setState((current) => enactPolicy(current, id, Date.now()));
   }, []);
@@ -92,5 +98,6 @@ export function useGame() {
     purchaseUpgrade,
     runPolicy,
     resetGame,
+    doRedenominate,
   };
 }

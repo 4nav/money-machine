@@ -484,3 +484,23 @@
     height: 220px;
   }
 }
+
+.redenom {
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.redenom-btn {
+  padding: 8px;
+  background: transparent;
+  border: 1px solid var(--amber);
+  letter-spacing: 0.05em;
+}
+
+.redenom-btn:hover,
+.redenom-btn.armed {
+  background: var(--amber);
+  color: var(--bg);
+}

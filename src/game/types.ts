@@ -31,6 +31,7 @@ export interface GameState {
   cooldowns: Record<string, number>;
   eventLog: LogEntry[];
   lastTick: number;
+  redenomBonus: number;
 }
 
 export type PolicyId = "rateHike" | "stabilization";

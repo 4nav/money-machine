@@ -4,6 +4,7 @@ import {
   BUILDING_IDS,
   BUILDING_UNLOCK_SUPPLY,
   POLICY_UNLOCK_SUPPLY,
+  REDENOM_MIN_SUPPLY,
 } from "./game/constants";
 import {
   buildingCost,
@@ -41,6 +42,8 @@ import {
 import { ResetButton } from "./components/ResetButton";
 import { ActiveEffect } from "./components/ActiveEffects";
 import { hasEffect } from "./game/effects";
+import { RedenominateButton } from "./components/RedenominateButton";
+import { canRedenominate, isEmergency, redenomGain } from "./game/redenominate";
 
 const CRISIS_LEVEL = 3;
 
@@ -78,6 +81,7 @@ export default function App() {
     purchaseUpgrade,
     runPolicy,
     resetGame,
+    doRedenominate,
   } = useGame();
 
   const income = productionRate(state);
@@ -213,6 +217,31 @@ export default function App() {
               })}
             </tbody>
           </table>
+
+          {(canRedenominate(state) || state.redenomBonus > 0) && (
+            <div className="redenom">
+              <div className="sub">
+                PERMANENT BONUS: +{Math.round(state.redenomBonus * 100)}%
+                PRODUCTION
+              </div>
+
+              {canRedenominate(state) ? (
+                <RedenominateButton
+                  label={
+                    isEmergency(state)
+                      ? `EMERGENCY REDENOMINATE (+${Math.round(redenomGain(state) * 100)}%)`
+                      : `REDENOMINATE (+${Math.round(redenomGain(state) * 100)}%)`
+                  }
+                  onConfirm={doRedenominate}
+                />
+              ) : (
+                <div className="sub">
+                  REDENOMINATION OPENS AT {formatMoney(REDENOM_MIN_SUPPLY)}{" "}
+                  ISSUED
+                </div>
+              )}
+            </div>
+          )}
         </section>
 
         <section className="panel infra">

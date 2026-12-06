@@ -52,6 +52,7 @@ export const OFFLINE_STEP_MS = 10_000;
 export function createInitialState(now: number): GameState {
   return {
     version: SAVE_VERSION,
+    redenomBonus: 0,
     cash: 0,
     moneySupply: 0,
     inflation: 0,
@@ -104,3 +105,6 @@ export const TARGET_REAL_WEALTH = 1_000_000;
 export const HYPER_LEVEL = 4;
 export const HYPER_RELEASE_LEVEL = 3;
 export const HYPER_PRODUCTION_MULT = 0.5;
+export const REDENOM_MIN_SUPPLY = 1_000_000;
+export const REDENOM_GAIN = 0.25;
+export const REDENOM_GAIN_EMERGENCY = 0.5;
