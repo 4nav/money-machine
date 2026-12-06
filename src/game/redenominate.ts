@@ -32,7 +32,9 @@ export function redenominate(state: GameState, now: number): GameState {
       redenomBonus: state.redenomBonus + gain,
       eventLog: state.eventLog,
 
-      unlocked: state.unlocked.filter((k) => !k.startsWith("price:")),
+      unlocked: state.unlocked.filter(
+        (k) => !k.startsWith("price:") && k !== "win",
+      ),
     },
     now,
     text,

@@ -138,7 +138,7 @@ const UPGRADE_LIST: UpgradeDef[] = [
     name: "Mandatory Overtime",
     effect: "Industrial Printer x2",
     target: "industrialPrinter",
-    mult: 22,
+    mult: 2,
     baseCost: 20_000,
     unlockSupply: 12_000,
     line: "OVERTIME IS NOW MANDATORY.",
