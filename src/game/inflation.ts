@@ -1,4 +1,9 @@
-import { INFLATION_DECAY, INFLATION_K, INFLATION_M0 } from "./constants";
+import {
+  INFLATION_DECAY,
+  INFLATION_K,
+  INFLATION_M0,
+  INFLATION_M_CAP,
+} from "./constants";
 
 export function stepInflation(
   inflation: number,
@@ -7,7 +12,8 @@ export function stepInflation(
   dt: number,
   mult = 1,
 ): number {
-  const g = printed / Math.max(supply, INFLATION_M0);
+  const ref = Math.min(Math.max(supply, INFLATION_M0), INFLATION_M_CAP);
+  const g = printed / ref;
   const dInflation = INFLATION_K * g * mult - INFLATION_DECAY * inflation * dt;
   return Math.max(0, inflation + dInflation);
 }

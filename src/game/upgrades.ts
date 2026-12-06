@@ -10,7 +10,14 @@ export type UpgradeId =
   | "bulkPrinting"
   | "automatedAccounting"
   | "highSpeedCurrency"
-  | "monetaryExpansion";
+  | "monetaryExpansion"
+  | "steadyHands"
+  | "assemblyLine"
+  | "mandatoryOvertime"
+  | "holographicStrips"
+  | "exportLicense"
+  | "deficitSpending"
+  | "treasuryBonds";
 
 export type UpgradeTarget = "click" | "all" | BuildingId;
 
@@ -25,7 +32,7 @@ export interface UpgradeDef {
   line: string;
 }
 
-export const UPGRADES: UpgradeDef[] = [
+const UPGRADE_LIST: UpgradeDef[] = [
   {
     id: "betterInk",
     name: "Better Ink",
@@ -106,7 +113,80 @@ export const UPGRADES: UpgradeDef[] = [
     unlockSupply: 500_000,
     line: "MONETARY EXPANSION DECLARED. NUMBERS ARE NOW A FORM OF SPEECH",
   },
+  {
+    id: "steadyHands",
+    name: "Steady Hands",
+    effect: "Printing x1.5",
+    target: "click",
+    mult: 1.5,
+    baseCost: 4_000,
+    unlockSupply: 2_000,
+    line: "STEADY HANDS TRAINING COMPLETE. A FEW ZEROES MAY BE FABRICATED.",
+  },
+  {
+    id: "assemblyLine",
+    name: "Assembly Line",
+    effect: "Print Factory x1.25",
+    target: "printFactory",
+    mult: 1.25,
+    baseCost: 15_000,
+    unlockSupply: 8_000,
+    line: "ASSEMBLY LINE INSTALLED. WORKERS NOW PERFORM ONE TASK, FOREVER",
+  },
+  {
+    id: "mandatoryOvertime",
+    name: "Mandatory Overtime",
+    effect: "Industrial Printer x2",
+    target: "industrialPrinter",
+    mult: 22,
+    baseCost: 20_000,
+    unlockSupply: 12_000,
+    line: "OVERTIME IS NOW MANDATORY.",
+  },
+  {
+    id: "holographicStrips",
+    name: "Holographic Strips",
+    effect: "All production x1.15",
+    target: "all",
+    mult: 1.15,
+    baseCost: 60_000,
+    unlockSupply: 40_000,
+    line: "HOLOGRAPHIC STRIPS ADDED. COUNTERFEITERS RIOTING.",
+  },
+  {
+    id: "exportLicense",
+    name: "Export License",
+    effect: "Foreign Mint x1.25",
+    target: "foreignMint",
+    mult: 1.25,
+    baseCost: 120_000,
+    unlockSupply: 80_000,
+    line: "EXPORT LICENSES GRANTED. YOUR MONEY IS NOW A FOREIGN POLICY",
+  },
+  {
+    id: "deficitSpending",
+    name: "Deficit Spending",
+    effect: "All production x1.15",
+    target: "all",
+    mult: 1.15,
+    baseCost: 450_000,
+    unlockSupply: 300_000,
+    line: "DEFICIT SPENDING APPROVED.",
+  },
+  {
+    id: "treasuryBonds",
+    name: "Treasury Bonds",
+    effect: "Treasury Dept x1.25",
+    target: "treasury",
+    mult: 1.25,
+    baseCost: 1_200_000,
+    unlockSupply: 800_000,
+    line: "TREASURY BONDS ISSUED. THE FUTURE HAS BEEN SOLD FOR PARTS",
+  },
 ];
+export const UPGRADES: UpgradeDef[] = [...UPGRADE_LIST].sort(
+  (a, b) => a.unlockSupply - b.unlockSupply,
+);
 
 export const hasUpgrade = (state: GameState, id: UpgradeId) =>
   state.upgrades.includes(id);

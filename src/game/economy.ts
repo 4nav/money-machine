@@ -9,7 +9,7 @@ import {
 import { priceLevel, stepInflation } from "./inflation";
 import type { BuildingId, GameState } from "./types";
 import { BUY_LINES, addLog } from "./log";
-import { inflationMult, productionMult } from "./effects";
+import { inflationMult, productionMult, clickMult, hasEffect } from "./effects";
 import { upgradeMult } from "./upgrades";
 
 export function buildingCost(state: GameState, id: BuildingId): number {
@@ -27,9 +27,11 @@ export function productionRate(state: GameState): number {
   const base = BUILDING_IDS.reduce(
     (sum, id) =>
       sum +
-      state.buildings[id] *
-        BUILDINGS[id].baseProduction *
-        upgradeMult(state, id),
+      (hasEffect(state, `malfunction:${id}`)
+        ? 0
+        : state.buildings[id] *
+          BUILDINGS[id].baseProduction *
+          upgradeMult(state, id)),
     0,
   );
 
@@ -60,7 +62,8 @@ export function applyPrinted(
 export function clickValue(state: GameState): number {
   return (
     (CLICK_BASE + productionRate(state) * CLICK_INCOME_SHARE) *
-    upgradeMult(state, "click")
+    upgradeMult(state, "click") *
+    clickMult(state)
   );
 }
 

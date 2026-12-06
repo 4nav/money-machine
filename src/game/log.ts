@@ -25,8 +25,12 @@ export const BUY_LINES: Record<BuildingId, (n: number) => string> = {
     `INDUSTRIAL PRINTER NO. ${n} ONLINE. NOISE COMPLAINTS DENIED`,
   printFactory: (n) =>
     `PRINT FACTORY NO. ${n} OPENED. RIBBON CUTTING HELD IN CASH`,
+  foreignMint: (n) =>
+    `FOREIGN MINT NO. ${n} OPENED. THE HOST COUNTRY IS NOT AMUSED`,
   commercialBank: (n) =>
     `COMMERCIAL BANK NO. ${n} CHARTERED. DEPOSITS? WHAT ARE THOSE?`,
+  treasury: (n) =>
+    `TREASURY DEPT NO ${n} FORMED. IT WILL SOON REQUIRE A SUBCOMMITTEE.`,
   centralBank: (n) =>
     `CENTRAL BANK NO. ${n} ESTABLISHED. INDEPENDENT OF EVERYONE BUT YOU`,
 };
@@ -34,8 +38,10 @@ export const BUY_LINES: Record<BuildingId, (n: number) => string> = {
 const MILESTONES: { at: number; text: string }[] = [
   { at: 500, text: "INDUSTRIALIZATION APPROVED" },
   { at: 5_000, text: "PRINT FACTORIES AUTHORIZED" },
+  { at: 12_000, text: "OVERSEAS MINTING TREATY SIGNED. NOBODY READ IT." },
   { at: 25_000, text: "COMMERCIAL BANKING LICENSE ISSUED" },
   { at: 30_000, text: "MONETARY POLICY OFFICE OPENED" },
+  { at: 150_000, text: "TREASURY DEPARTMENT CREATED. BUDGET: YES" },
   { at: 500_000, text: "CENTRAL BANK ESTABLISHED" },
 ];
 

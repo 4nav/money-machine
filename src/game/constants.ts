@@ -12,11 +12,21 @@ export const BUILDINGS: Record<
     baseCost: 600,
     baseProduction: 8,
   },
+  foreignMint: {
+    name: "Foreign Mint",
+    baseCost: 25_000,
+    baseProduction: 100,
+  },
   printFactory: { name: "Print Factory", baseCost: 7_500, baseProduction: 50 },
   commercialBank: {
     name: "Commercial Bank",
     baseCost: 75_000,
     baseProduction: 250,
+  },
+  treasury: {
+    name: "Treasury Department",
+    baseCost: 250_000,
+    baseProduction: 400,
   },
   centralBank: {
     name: "Central Bank",
@@ -34,6 +44,7 @@ export const CLICK_INCOME_SHARE = 0.05;
 export const INFLATION_K = 9.0;
 export const INFLATION_DECAY = 0.01;
 export const INFLATION_M0 = 250_000;
+export const INFLATION_M_CAP = 100_000_000;
 
 export const OFFLINE_CAP_MS = 30 * 60 * 1000;
 export const OFFLINE_STEP_MS = 10_000;
@@ -47,8 +58,10 @@ export function createInitialState(now: number): GameState {
     buildings: {
       handPress: 0,
       industrialPrinter: 0,
+      foreignMint: 0,
       printFactory: 0,
       commercialBank: 0,
+      treasury: 0,
       centralBank: 0,
     },
     upgrades: [],
@@ -80,7 +93,9 @@ export const BUILDING_UNLOCK_SUPPLY: Record<BuildingId, number> = {
   handPress: 0,
   industrialPrinter: 500,
   printFactory: 5_000,
+  foreignMint: 12_000,
   commercialBank: 25_000,
+  treasury: 150_000,
   centralBank: 500_000,
 };
 

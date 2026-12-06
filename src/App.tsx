@@ -39,6 +39,7 @@ import {
   upgradeMult,
 } from "./game/upgrades";
 import { ResetButton } from "./components/ResetButton";
+import { ActiveEffect } from "./components/ActiveEffects";
 
 const CRISIS_LEVEL = 3;
 
@@ -171,6 +172,10 @@ export default function App() {
             <span>PRINT MONEY</span>
             <span>+{formatMoney(clickValue(state))}</span>
           </button>
+          <ActiveEffect
+            effects={state.effects}
+            now={state.lastTick}
+          ></ActiveEffect>
         </section>
 
         <section className="panel policy">

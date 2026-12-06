@@ -14,3 +14,6 @@ export const inflationMult = (state: GameState) =>
 export const productionMult = (state: GameState) =>
   (hasEffect(state, "rateHike") ? RATE_HIKE_PRODUCTION_MULT : 1) *
   (hasEffect(state, "boom") ? 1.25 : 1);
+
+export const clickMult = (state: GameState) =>
+  hasEffect(state, "frenzy") ? 3 : 1;

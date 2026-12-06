@@ -2,7 +2,9 @@ export type BuildingId =
   | "handPress"
   | "industrialPrinter"
   | "printFactory"
+  | "foreignMint"
   | "commercialBank"
+  | "treasury"
   | "centralBank";
 
 export interface ActiveEffect {

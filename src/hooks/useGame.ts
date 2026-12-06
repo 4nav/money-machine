@@ -31,6 +31,11 @@ function loadGame(): GameState {
       return createInitialState(now);
     }
 
+    parsed.buildings = {
+      ...createInitialState(now).buildings,
+      ...parsed.buildings,
+    };
+
     const away = Math.max(0, Math.min(now - parsed.lastTick, OFFLINE_CAP_MS));
     const next = catchUp(parsed, now);
     if (away < 60_000) return next;
