@@ -100,3 +100,7 @@ export const BUILDING_UNLOCK_SUPPLY: Record<BuildingId, number> = {
 };
 
 export const TARGET_REAL_WEALTH = 1_000_000;
+
+export const HYPER_LEVEL = 4;
+export const HYPER_RELEASE_LEVEL = 3;
+export const HYPER_PRODUCTION_MULT = 0.5;

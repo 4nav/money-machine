@@ -2,6 +2,7 @@ import { OFFLINE_CAP_MS, OFFLINE_STEP_MS } from "./constants";
 import { applyPrinted, productionRate } from "./economy";
 import type { GameState } from "./types";
 import { announce, addLog } from "./log";
+import { updateHyperInflation } from "./hyperinflation";
 
 const valid = (v: number) => Number.isFinite(v) && v >= 0;
 const ERROR_LINE = "ARITHMETIC ERROR DETECTED. BOOKS ADJUSTED BY DECREE";
@@ -32,12 +33,25 @@ export function tick(state: GameState, now: number): GameState {
     ? { ...state, effects: state.effects.filter((e) => e.end > now) }
     : state;
 
-  if (expired.some((e) => e.id === "rateHike")) {
-    live = addLog(live, now, "RATE HIKE LAPSED. ECONOMY RESUMES NORMAL PANIC.");
+  const LAPSE: Record<string, string> = {
+    rateHike: "RATE HIKE LAPSED. ECONOMY RESUMES NORMAL PANIC.",
+    boom: "ECONOMIC BOOM OVER. THE PARTY WAS CATERED BY DEBT",
+    confidence:
+      "CONFIDENCE PARTIALLY RESTORED. CITIZENS BELIEVE IN PAPER SUPREMACY AGAIN",
+    frenzy: "PRINTING FRENZY OVER. THE INTERNS NEED TO LIE DOWN",
+  };
+
+  for (const e of expired) {
+    const line = e.id.startsWith("malfunctions")
+      ? "REPAIRS COMPLETE. THE MACHINE FORGIVES YOU."
+      : LAPSE[e.id];
+
+    if (line) live = addLog(live, now, line);
   }
 
   const next = applyPrinted(live, productionRate(live) * dt, dt);
-  return sanitize(announce({ ...next, lastTick: now }, now), state, now);
+  const settled = updateHyperInflation({ ...next, lastTick: now }, now);
+  return sanitize(announce(settled, now), state, now);
 }
 
 export function catchUp(state: GameState, now: number): GameState {

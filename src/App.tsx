@@ -40,6 +40,7 @@ import {
 } from "./game/upgrades";
 import { ResetButton } from "./components/ResetButton";
 import { ActiveEffect } from "./components/ActiveEffects";
+import { hasEffect } from "./game/effects";
 
 const CRISIS_LEVEL = 3;
 
@@ -87,6 +88,7 @@ export default function App() {
   const levelSeries = useSeries(level);
   const trend = whatTrend(levelSeries);
   const crisis = level >= CRISIS_LEVEL;
+  const hyper = hasEffect(state, "hyperinflation");
   const units = BUILDING_IDS.reduce((n, id) => n + state.buildings[id], 0);
   const firstLocked = BUILDING_IDS.find((id) => !!buildingUnlocked(state, id));
   const shownBuildings = BUILDING_IDS.filter(
@@ -107,7 +109,7 @@ export default function App() {
         <span className="bar-name">MINT.EXE</span>
         <span className="bar-fill" />
         <span className={crisis ? "badge crisis" : "badge"}>
-          {crisis ? "CRISIS" : "ONLINE"}
+          {hyper ? "HYPERINFLATION" : crisis ? "CRISIS" : "ONLINE"}
         </span>
         <span className="bar-clock">{clock}</span>
         <ResetButton onReset={resetGame}></ResetButton>

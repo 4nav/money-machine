@@ -3,13 +3,16 @@ import type { ActiveEffect, BuildingId } from "../game/types";
 
 function describe(id: string): { label: string; tone: "up" | "down" | "warn" } {
   if (id.startsWith("malfunction:")) {
-    const b = BUILDINGS[id.slice("malfunctions:".length) as BuildingId];
+    const b = BUILDINGS[id.slice("malfunction:".length) as BuildingId];
+
     return {
       label: `${b ? b.name.toUpperCase() : "LINE"} OFFLINE`,
       tone: "down",
     };
   }
   switch (id) {
+    case "hyperinflation":
+      return { label: "HYPERINFLATION: PRODUCTION x0.5", tone: "down" };
     case "boom":
       return { label: "BOOM x1.25", tone: "up" };
     case "frenzy":
@@ -38,7 +41,8 @@ export function ActiveEffect({
         const secs = Math.max(0, Math.ceil((e.end - now) / 1000));
         return (
           <span key={e.id} className={`tag ${d.tone}`}>
-            {d.label} {secs}s
+            {d.label}
+            {e.end - now < 1e10 ? `${secs}s` : ""}
           </span>
         );
       })}
