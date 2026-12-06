@@ -1,4 +1,5 @@
 import "./App.css";
+import "./styles/features.css";
 import {
   BUILDINGS,
   BUILDING_IDS,
@@ -44,6 +45,13 @@ import { ActiveEffect } from "./components/ActiveEffects";
 import { hasEffect } from "./game/effects";
 import { RedenominateButton } from "./components/RedenominateButton";
 import { canRedenominate, isEmergency, redenomGain } from "./game/redenominate";
+import { useEffect, useRef, useState } from "react";
+import { NextGoal } from "./components/NextGoal";
+import { CountUp } from "./components/CountUp";
+import { LeakButton } from "./components/LeakButton";
+import { AchievementToast } from "./components/AchievementToast";
+import { ACHIEVEMENTS, achievementCount } from "./game/achievements";
+import { useLeak } from "./hooks/useLeak";
 
 const CRISIS_LEVEL = 3;
 
@@ -82,7 +90,39 @@ export default function App() {
     runPolicy,
     resetGame,
     doRedenominate,
+    collectLeak,
   } = useGame();
+
+  const { leak, dismiss } = useLeak(state.moneySupply >= 500);
+  const claim = () => {
+    collectLeak();
+    dismiss();
+  };
+
+  const [floats, setFloats] = useState<
+    { id: number; text: string; x: number }[]
+  >([]);
+  const floatId = useRef(0);
+  const timers = useRef<number[]>([]);
+  useEffect(() => () => timers.current.forEach(window.clearTimeout), []);
+  const handlePrint = () => {
+    const id = floatId.current++;
+    setFloats((f) => [
+      ...f.slice(-5),
+      {
+        id,
+        text: `+${formatMoney(clickValue(state))}`,
+        x: 15 + Math.random() * 60,
+      },
+    ]);
+    timers.current.push(
+      window.setTimeout(
+        () => setFloats((f) => f.filter((x) => x.id !== id)),
+        800,
+      ),
+    );
+    printMoney();
+  };
 
   const income = productionRate(state);
   const level = priceLevel(state.inflation);
@@ -94,7 +134,7 @@ export default function App() {
   const crisis = level >= CRISIS_LEVEL;
   const hyper = hasEffect(state, "hyperinflation");
   const units = BUILDING_IDS.reduce((n, id) => n + state.buildings[id], 0);
-  const firstLocked = BUILDING_IDS.find((id) => !!buildingUnlocked(state, id));
+  const firstLocked = BUILDING_IDS.find((id) => !buildingUnlocked(state, id));
   const shownBuildings = BUILDING_IDS.filter(
     (id) => buildingUnlocked(state, id) || id === firstLocked,
   );
@@ -115,10 +155,12 @@ export default function App() {
         <span className={crisis ? "badge crisis" : "badge"}>
           {hyper ? "HYPERINFLATION" : crisis ? "CRISIS" : "ONLINE"}
         </span>
-        <span className="bar-clock">{clock}</span>
+        <span className="bar-ach">
+          ★ {achievementCount(state)}/{ACHIEVEMENTS.length}
+        </span>
+        . <span className="bar-clock">{clock}</span>
         <ResetButton onReset={resetGame}></ResetButton>
       </header>
-
       {state.unlocked.includes("win") && (
         <div className="banner">
           {" "}
@@ -126,13 +168,13 @@ export default function App() {
           REAL WEALTH {formatMoney(real)}. KEEP PRINTING.
         </div>
       )}
-
+      <NextGoal state={state} />.
       <div className="grid">
         <section className="panel monitor">
           <h2>ECONOMY</h2>
           <div className="headline">
             <div className="headline-label">CASH</div>
-            <div className="headline-value">{formatMoney(state.cash)}</div>
+            <CountUp value={state.cash} format={formatMoney} />.{" "}
             <div
               className={income > 0 ? "headline-sub up" : "headline-sub dim"}
             >
@@ -174,10 +216,17 @@ export default function App() {
 
         <section className="panel press">
           <h2>PRESS</h2>
-          <button className="print" onClick={printMoney}>
+          <button className="print" onClick={handlePrint}>
             <span>PRINT MONEY</span>
             <span>+{formatMoney(clickValue(state))}</span>
           </button>
+          <div className="floats" aria-hidden="true">
+            {floats.map((f) => (
+              <span key={f.id} className="float" style={{ left: `${f.x}%` }}>
+                {f.text}
+              </span>
+            ))}
+          </div>
           <ActiveEffect
             effects={state.effects}
             now={state.lastTick}
@@ -358,6 +407,8 @@ export default function App() {
           </div>
         </section>
       </div>
+      <LeakButton leak={leak} onClaim={claim} />
+      <AchievementToast state={state} />
     </div>
   );
 }

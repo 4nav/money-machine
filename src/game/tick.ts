@@ -3,6 +3,7 @@ import { applyPrinted, productionRate } from "./economy";
 import type { GameState } from "./types";
 import { announce, addLog } from "./log";
 import { updateHyperInflation } from "./hyperinflation";
+import { checkAchievements } from "./achievements";
 
 const valid = (v: number) => Number.isFinite(v) && v >= 0;
 const ERROR_LINE = "ARITHMETIC ERROR DETECTED. BOOKS ADJUSTED BY DECREE";
@@ -51,7 +52,7 @@ export function tick(state: GameState, now: number): GameState {
 
   const next = applyPrinted(live, productionRate(live) * dt, dt);
   const settled = updateHyperInflation({ ...next, lastTick: now }, now);
-  return sanitize(announce(settled, now), state, now);
+  return sanitize(checkAchievements(announce(settled, now), now), state, now);
 }
 
 export function catchUp(state: GameState, now: number): GameState {

@@ -9,6 +9,7 @@ import { rollEvent } from "../game/events";
 import { formatMoney } from "../format";
 import { addLog } from "../game/log";
 import { redenominate } from "../game/redenominate";
+import { claimLeak } from "../game/leak";
 
 const SAVE_KEY = "10-bands-save";
 
@@ -88,6 +89,10 @@ export function useGame() {
     setState((current) => redenominate(current, Date.now()));
   }, []);
 
+  const collectLeak = useCallback(() => {
+    setState((current) => claimLeak(current, Date.now()));
+  }, []);
+
   const runPolicy = useCallback((id: PolicyId) => {
     setState((current) => enactPolicy(current, id, Date.now()));
   }, []);
@@ -99,5 +104,6 @@ export function useGame() {
     runPolicy,
     resetGame,
     doRedenominate,
+    collectLeak,
   };
 }
