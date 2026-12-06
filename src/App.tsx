@@ -168,13 +168,13 @@ export default function App() {
           REAL WEALTH {formatMoney(real)}. KEEP PRINTING.
         </div>
       )}
-      <NextGoal state={state} />.
+      <NextGoal state={state} />
       <div className="grid">
         <section className="panel monitor">
           <h2>ECONOMY</h2>
           <div className="headline">
             <div className="headline-label">CASH</div>
-            <CountUp value={state.cash} format={formatMoney} />.{" "}
+            <CountUp value={state.cash} format={formatMoney} />{" "}
             <div
               className={income > 0 ? "headline-sub up" : "headline-sub dim"}
             >
