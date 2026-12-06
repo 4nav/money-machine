@@ -72,8 +72,8 @@ export const RATE_HIKE_DURATION_MS = 60_000;
 export const RATE_HIKE_INFLATION_MULT = 0.5;
 export const RATE_HIKE_PRODUCTION_MULT = 0.9;
 
-export const STABILIZE_COST_SECONDS = 90;
-export const STABILIZE_FACTOR = 0.7;
+export const STABILIZE_COST_SECONDS = 30;
+export const STABILIZE_FACTOR = 0.5;
 export const STABILIZE_COOLDOWN_MS = 120_000;
 
 export const BUILDING_UNLOCK_SUPPLY: Record<BuildingId, number> = {
@@ -83,3 +83,5 @@ export const BUILDING_UNLOCK_SUPPLY: Record<BuildingId, number> = {
   commercialBank: 25_000,
   centralBank: 500_000,
 };
+
+export const TARGET_REAL_WEALTH = 1_000_000;

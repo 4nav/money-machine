@@ -38,6 +38,7 @@ import {
   upgradeCost,
   upgradeMult,
 } from "./game/upgrades";
+import { ResetButton } from "./components/ResetButton";
 
 const CRISIS_LEVEL = 3;
 
@@ -68,8 +69,14 @@ function Row(props: {
 }
 
 export default function App() {
-  const { state, printMoney, buyBuilding, purchaseUpgrade, runPolicy } =
-    useGame();
+  const {
+    state,
+    printMoney,
+    buyBuilding,
+    purchaseUpgrade,
+    runPolicy,
+    resetGame,
+  } = useGame();
 
   const income = productionRate(state);
   const level = priceLevel(state.inflation);
@@ -102,7 +109,16 @@ export default function App() {
           {crisis ? "CRISIS" : "ONLINE"}
         </span>
         <span className="bar-clock">{clock}</span>
+        <ResetButton onReset={resetGame}></ResetButton>
       </header>
+
+      {state.unlocked.includes("win") && (
+        <div className="banner">
+          {" "}
+          OBJECTIVE COMPLETE: YOUR CURRENCY IS NOW INTERNATIONALLY RECOGNIZED.
+          REAL WEALTH {formatMoney(real)}. KEEP PRINTING.
+        </div>
+      )}
 
       <div className="grid">
         <section className="panel monitor">
@@ -175,7 +191,7 @@ export default function App() {
                   <tr key={p.id} className={ok ? "can" : undefined}>
                     <td>
                       {p.name}
-                      <div className="sub">{p.effect}</div>
+                      <div className="sub">{p.effect(state)}</div>
                     </td>
                     <td className="num">
                       {formatMoney(policyCost(state, p.id))}

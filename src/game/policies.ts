@@ -11,17 +11,28 @@ import {
 import { productionRate } from "./economy";
 import { addLog } from "./log";
 import type { GameState, PolicyId } from "./types";
+import { priceLevel } from "./inflation";
 
-export const POLICIES: { id: PolicyId; name: string; effect: string }[] = [
+export const POLICIES: {
+  id: PolicyId;
+  name: string;
+  effect: (state: GameState) => string;
+}[] = [
   {
     id: "rateHike",
     name: "Interest Rate Hike",
-    effect: `${RATE_HIKE_DURATION_MS / 1000}s: printing pressure x${RATE_HIKE_INFLATION_MULT}, output x${RATE_HIKE_PRODUCTION_MULT}`,
+    effect: () =>
+      `For ${RATE_HIKE_DURATION_MS / 1000}s: printed money raises prices x${RATE_HIKE_INFLATION_MULT} as fast. Income\u00A0x${RATE_HIKE_PRODUCTION_MULT}`,
   },
   {
     id: "stabilization",
     name: "Currency Stabilization",
-    effect: `Inflation x${STABILIZE_FACTOR} now, ${STABILIZE_COOLDOWN_MS / 1000}s cooldown`,
+    effect: (state) => {
+      const now = priceLevel(state.inflation);
+      const after = priceLevel(state.inflation * STABILIZE_FACTOR);
+      const cut = Math.round((1 - after / now) * 100);
+      return `Cuts inflation by ${Math.round((1 - STABILIZE_FACTOR) * 100)}% now: price level x${now.toFixed(2)} to x${after.toFixed(2)}, all prices -${cut}%. ${STABILIZE_COOLDOWN_MS / 1000}s cooldown`;
+    },
   },
 ];
 

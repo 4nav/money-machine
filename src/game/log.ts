@@ -1,4 +1,5 @@
-import { priceLevel } from "./inflation";
+import { TARGET_REAL_WEALTH } from "./constants";
+import { priceLevel, realValue } from "./inflation";
 import type { BuildingId, GameState, LogEntry } from "./types";
 
 const LOG_CAP = 50;
@@ -80,6 +81,14 @@ export function announce(state: GameState, now: number): GameState {
   const level = priceLevel(state.inflation);
   for (const p of PRICE_LEVELS) {
     if (level >= p.at) go(`price:${p.at}`, p.text, p.level);
+  }
+
+  if (realValue(state.cash, state.inflation) >= TARGET_REAL_WEALTH) {
+    go(
+      "win",
+      "OBJECTIVE COMPLETE. YOUR CURRENCY IS NOW INTERNATIONALLY RECOGNIZED",
+      "info",
+    );
   }
 
   return next;

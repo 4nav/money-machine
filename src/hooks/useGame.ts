@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
-import { createInitialState } from "../game/constants";
+import { OFFLINE_CAP_MS, createInitialState } from "../game/constants";
 import { buy, print } from "../game/economy";
 import { catchUp, tick } from "../game/tick";
 import type { BuildingId, GameState, PolicyId } from "../game/types";
 import { enactPolicy } from "../game/policies";
 import { buyUpgrade, type UpgradeId } from "../game/upgrades";
 import { rollEvent } from "../game/events";
+import { formatMoney } from "../format";
+import { addLog } from "../game/log";
 
 const SAVE_KEY = "10-bands-save";
 
@@ -29,7 +31,15 @@ function loadGame(): GameState {
       return createInitialState(now);
     }
 
-    return catchUp(parsed, now);
+    const away = Math.max(0, Math.min(now - parsed.lastTick, OFFLINE_CAP_MS));
+    const next = catchUp(parsed, now);
+    if (away < 60_000) return next;
+
+    return addLog(
+      next,
+      now,
+      `WELCOME BACK. ${Math.round(away / 60_000)} MIN OFFLINE. ${formatMoney(next.moneySupply - parsed.moneySupply)} PRINTED IN YOUR ABSENCE`,
+    );
   } catch {
     return createInitialState(now);
   }
@@ -63,6 +73,10 @@ export function useGame() {
     setState((current) => buyUpgrade(current, id));
   }, []);
 
+  const resetGame = useCallback(() => {
+    setState(createInitialState(Date.now()));
+  }, []);
+
   const runPolicy = useCallback((id: PolicyId) => {
     setState((current) => enactPolicy(current, id, Date.now()));
   }, []);
@@ -72,5 +86,6 @@ export function useGame() {
     buyBuilding,
     purchaseUpgrade,
     runPolicy,
+    resetGame,
   };
 }

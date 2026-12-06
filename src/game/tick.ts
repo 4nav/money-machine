@@ -3,6 +3,26 @@ import { applyPrinted, productionRate } from "./economy";
 import type { GameState } from "./types";
 import { announce, addLog } from "./log";
 
+const valid = (v: number) => Number.isFinite(v) && v >= 0;
+const ERROR_LINE = "ARITHMETIC ERROR DETECTED. BOOKS ADJUSTED BY DECREE";
+
+function sanitize(next: GameState, prev: GameState, now: number): GameState {
+  if (valid(next.cash) && valid(next.moneySupply) && valid(next.inflation)) {
+    return next;
+  }
+
+  const fixed = {
+    ...next,
+    cash: valid(next.cash) ? next.cash : prev.cash,
+    moneySupply: valid(next.moneySupply) ? next.moneySupply : prev.moneySupply,
+    inflation: valid(next.inflation) ? next.inflation : prev.inflation,
+  };
+
+  return fixed.eventLog[0]?.text === ERROR_LINE
+    ? fixed
+    : addLog(fixed, now, ERROR_LINE, "warning");
+}
+
 export function tick(state: GameState, now: number): GameState {
   const dt = (now - state.lastTick) / 1000;
   if (dt <= 0) return state;
@@ -17,7 +37,7 @@ export function tick(state: GameState, now: number): GameState {
   }
 
   const next = applyPrinted(live, productionRate(live) * dt, dt);
-  return announce({ ...next, lastTick: now }, now);
+  return sanitize(announce({ ...next, lastTick: now }, now), state, now);
 }
 
 export function catchUp(state: GameState, now: number): GameState {
