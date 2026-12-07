@@ -43,7 +43,7 @@ export function tick(state: GameState, now: number): GameState {
   };
 
   for (const e of expired) {
-    const line = e.id.startsWith("malfunctions")
+    const line = e.id.startsWith("malfunction")
       ? "REPAIRS COMPLETE. THE MACHINE FORGIVES YOU."
       : LAPSE[e.id];
 

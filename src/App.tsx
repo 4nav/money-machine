@@ -52,6 +52,7 @@ import { LeakButton } from "./components/LeakButton";
 import { AchievementToast } from "./components/AchievementToast";
 import { ACHIEVEMENTS, achievementCount } from "./game/achievements";
 import { useLeak } from "./hooks/useLeak";
+import { useHotkeys } from "./hooks/hotkeys";
 
 const CRISIS_LEVEL = 3;
 
@@ -139,6 +140,8 @@ export default function App() {
     (id) => buildingUnlocked(state, id) || id === firstLocked,
   );
   const availableUpgrades = UPGRADES.filter((u) => upgradeAvailable(state, u));
+  const keyed = BUILDING_IDS.filter((id) => buildingUnlocked(state, id));
+  useHotkeys({ print: handlePrint, buy: buyBuilding, buildings: keyed });
   const nextUpgrade = UPGRADES.find(
     (u) => !hasUpgrade(state, u.id) && state.moneySupply < u.unlockSupply,
   );
@@ -215,7 +218,9 @@ export default function App() {
         </section>
 
         <section className="panel press">
-          <h2>PRESS</h2>
+          <h2>
+            PRESS <small className="key-hint">SPACE TO PRINT</small>
+          </h2>
           <button className="print" onClick={handlePrint}>
             <span>PRINT MONEY</span>
             <span>+{formatMoney(clickValue(state))}</span>
@@ -334,7 +339,10 @@ export default function App() {
                     upgradeMult(state, "all");
                   return (
                     <tr key={id} className={can ? "can" : undefined}>
-                      <td>{b.name}</td>
+                      <td>
+                        <span className="key">{keyed.indexOf(id) + 1}</span>
+                        {b.name}
+                      </td>
                       <td className="num">{state.buildings[id]}</td>
                       <td className="num">{formatCompact(perUnit)}</td>
                       <td className="num">{formatMoney(cost)}</td>

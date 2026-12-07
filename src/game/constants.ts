@@ -12,17 +12,18 @@ export const BUILDINGS: Record<
     baseCost: 600,
     baseProduction: 8,
   },
-  foreignMint: {
-    name: "Foreign Mint",
-    baseCost: 25_000,
-    baseProduction: 100,
-  },
   printFactory: { name: "Print Factory", baseCost: 7_500, baseProduction: 50 },
   commercialBank: {
     name: "Commercial Bank",
     baseCost: 75_000,
     baseProduction: 250,
   },
+  foreignMint: {
+    name: "Foreign Mint",
+    baseCost: 25_000,
+    baseProduction: 100,
+  },
+
   treasury: {
     name: "Treasury Department",
     baseCost: 250_000,

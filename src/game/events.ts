@@ -61,7 +61,7 @@ const EVENTS: EventDef[] = [
       const tax = s.cash * 0.05;
       return {
         state: { ...s, cash: s.cash - tax },
-        text: `TAX AUDIT. INSPECTORS TAKE ${formatMoney(tax)}(5% OF CASH), CITING A TECHNICALITY`,
+        text: `TAX AUDIT. INSPECTORS TAKE ${formatMoney(tax)} (5% OF CASH), CITING A TECHNICALITY`,
       };
     },
   },

@@ -438,6 +438,24 @@
   letter-spacing: 0.04em;
 }
 
+.key {
+  display: inline-block;
+  min-width: 1.6em;
+  margin-right: 8px;
+  padding: 0 4px;
+  border: 1px solid var(--line);
+  color: var(--amber-dim);
+  font-size: 11px;
+  text-align: center;
+}
+
+@media (hover: none) {
+  .key,
+  .key-hint {
+    display: none;
+  }
+}
+
 @media (max-width: 760px) {
   .grid {
     grid-template-columns: 1fr;
